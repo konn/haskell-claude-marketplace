@@ -47,7 +47,7 @@ Core development principles the `haskell-skill` is meant to encode (relevant whe
 - Apply the formatter **before** compiling — `/haskell-format` for sources, `/haskell-cabal-gild`
   for `.cabal`/`cabal.project` files (both also run via on-save hooks).
 - Prefer `(<>)` over `(++)`; run `hpack` after editing any `package.yaml`.
-- Enforce Haskell soundness & safety review rules (see `haskell-skill/skills/haskell/references/soundness.md`): maintain safe-API soundness, justify every `unsafe*` / `.Internal` / `.Unsafe` / `IncoherentInstances` usage with a `-- SAFETY:` comment, and distinguish library soundness bugs from user contract violations.
+- Enforce Haskell soundness & safety rules (see `haskell-skill/skills/haskell/references/soundness.md`) both as a mandatory pre-completion contract-violation gate during everyday coding and during explicit soundness reviews: maintain safe-API soundness, forbid bottom stubs / self-loops / unlawful instances, justify every `unsafe*` / `.Internal` / `.Unsafe` / GHC-internal / `IncoherentInstances` usage with a `-- SAFETY:` comment, and distinguish library soundness bugs from user contract violations.
 
 ## haskell-haddock-skill: resolving local docs and source (the non-trivial part)
 

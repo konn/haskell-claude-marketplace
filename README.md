@@ -64,8 +64,9 @@ Install individual pieces instead if you prefer:
 The entry point for Haskell work. It treats `cabal.project` as the source of truth, works
 package-by-package, formats before compiling (via `/haskell-format` and `/haskell-cabal-gild`),
 prefers the LSP over a full `cabal build` for quick feedback, and prefers local documentation over
-remote lookups. It delegates to `/haddock` and the Hoogle skills for API discovery, and includes
-soundness review guidelines (`references/soundness.md`) covering safe vs. `.Internal`/`.Unsafe`
+remote lookups. It delegates to `/haddock` and the Hoogle skills for API discovery, enforces a
+pre-completion contract-violation gate during everyday coding, and includes soundness review
+guidelines (`references/soundness.md`) covering safe vs. `.Internal`/`.Unsafe`/GHC-internal
 boundaries, `SAFETY:` justification rules, GHC soundness pitfalls, and triaging library soundness
 bugs vs. user contract violations.
 

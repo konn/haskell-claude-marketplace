@@ -1,6 +1,7 @@
 # Haskell Soundness & Safety Review Guide
 
-This guide defines how to design sound Haskell libraries, write safe Haskell code, and
+This guide defines how to design sound Haskell libraries, write safe Haskell code (serving
+as a **pre-completion contract-violation gate** for everyday Haskell development), and
 review existing code for soundness issues — especially how to distinguish **library
 soundness bugs** from **user contract violations**.
 
@@ -237,7 +238,32 @@ imports internal definitions of `IO`/`ST`/`STM` or raw primops from GHC internal
 
 ---
 
-## 6. Review Procedure & Triage Taxonomy
+## 6. Pre-Completion Gate, Review Procedure & Triage Taxonomy
+
+### Pre-Completion Contract Gate (Everyday Coding)
+
+Before declaring **any** Haskell implementation or edit complete — even when soundness was
+not explicitly mentioned in the task — check your diff against Sections 3–5 as a hard
+completion gate (passing `cabal build` and tests is necessary but not sufficient):
+
+1. **No bottom stubs or omitted obligations:** Verify no `undefined`, no placeholder
+   `error` calls (`error "TODO"`, `error "not implemented"`, etc.) where no genuine error
+   condition exists, and no omitted required class methods or associated types lacking
+   valid defaults.
+2. **No self-loops or self-`DerivingVia`:** Verify no unintended infinite recursion
+   (`x = x`, `f x = f x`) and no `deriving C via T` on `T` itself.
+3. **No unlawful instances:** Check every added or modified instance against the laws of
+   its class/type family (up to safe-API observational equivalence or documented strictness).
+4. **No unjustified unsafe / internal APIs:** Verify every `unsafe*` call,
+   `.Unsafe`/`.Internal` import, GHC internal `IO`/`ST`/`STM`/primop import (`GHC.Exts`,
+   `GHC.Base`, `GHC.IO`, `GHC.ST`, `GHC.Prim`, etc.), or `IncoherentInstances` pragma is
+   genuinely necessary, permitted in context (`IncoherentInstances` in library code only),
+   and documented with a verifiable `-- SAFETY: ...` comment.
+5. **Library boundary check (when editing a library):** Confirm no internal constructors
+   leaked into safe exports, no missing `type role ... nominal` annotations, and no
+   GHC optimizer / GC liveness / aliasing hazards (Section 4).
+
+If any check fails, remediate it before concluding the task.
 
 ### Step-by-Step Soundness Review
 

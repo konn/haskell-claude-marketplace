@@ -35,6 +35,11 @@ them, and enforces Haskell soundness guidelines when implementing or auditing co
 4. **Build** with cabal once the LSP is clean: `cabal build <pkg>`. Fix errors, then move to the
    next package.
 5. **Test**: `cabal test <pkg>` (or `cabal run <pkg>:<test-suite>`).
+6. **Completion gate — verify no contract violations or unsoundness.** Do **not** declare any
+   Haskell coding task finished until the diff passes the **Completion gate** in
+   [Soundness & safety](#soundness--safety) below (even when soundness was not explicitly
+   asked for). A green build and passing tests do **not** suffice if the code sneaks in
+   bottoms, self-loops, unlawful instances, or unjustified unsafe code.
 
 ## Adding / changing dependencies
 - Edit `package.yaml` / `*.cabal` (or `cabal.project` for `source-repository-package`s), run
@@ -45,28 +50,47 @@ them, and enforces Haskell soundness guidelines when implementing or auditing co
   `cabal build all` has run (and `documentation: True` is set).
 
 ## Soundness & safety
+
+### Completion gate (required before declaring *any* Haskell task done)
+Even during routine coding (when no explicit soundness review was requested), inspect your
+changed Haskell code against every item below before finishing. If any item fails, fix it
+first (or consult [`references/soundness.md`](./references/soundness.md) for edge cases):
+
+- [ ] **No unintended infinite loops or self-`DerivingVia`:** No nullary self-recursion
+  (`x = x`), unchanged-argument recursion (`f x = f x`), or `deriving C via T` on `T`
+  itself.
+- [ ] **No `undefined`, placeholder `error` stubs, or missing class members:** No
+  `undefined` or non-error placeholder `error` calls (`error "TODO"`,
+  `error "not implemented"`, etc.) used to satisfy the typechecker, and no omitted
+  required typeclass methods or associated types lacking valid defaults.
+- [ ] **No unlawful instances:** Every new or edited typeclass / type-family instance
+  obeys its expected laws (judged up to safe-API observational equivalence or the
+  class's documented law strength).
+- [ ] **No unjustified unsafe / internal APIs or `IncoherentInstances`:** No calls to
+  `unsafe*` functions, no imports of `.Unsafe` / `.Internal` modules or GHC internal
+  `IO`/`ST`/`STM`/primop definitions (`GHC.Exts`, `GHC.Base`, `GHC.IO`, `GHC.ST`,
+  `GHC.Prim`, etc.), and no `IncoherentInstances` / `INCOHERENT` unless genuinely
+  necessary — every retained usage must carry an explicit `-- SAFETY: ...` rationale
+  (and `IncoherentInstances` must not be used outside library implementation).
+- [ ] **Library public-API invariants intact** *(when authoring or editing a library)*:
+  Safe public modules do not leak internal constructors (`Type(..)` bypassing invariants),
+  abstract types with instance-dependent invariants declare `type role ... nominal`, and
+  any `unsafePerformIO` / FFI / `unsafeFreeze` usage satisfies the GHC safety checklist.
+
+### Explicit soundness reviews & deeper rules
 Read [`references/soundness.md`](./references/soundness.md) before performing any soundness
 review, designing safe vs. `.Internal`/`.Unsafe` module boundaries, or writing/auditing
-`unsafe*` primitives, `type role` annotations, or `IncoherentInstances`.
+`unsafe*` primitives, GHC internal imports, `type role` annotations, or
+`IncoherentInstances`.
 
-Core rules that apply to every Haskell edit and review:
 - **Preserve safe-API soundness:** Combining only safe public modules under their
   documented contracts must never yield arbitrary coercion (`a -> b`), non-bottom `Void`,
   unintended non-termination, memory unsafety (SEGV), broken referential transparency, or
   violations of library-promised invariants (leak freedom, race freedom, etc.).
-- **Justify every unsafe boundary:** Do not call `unsafe*` functions, import
-  `.Unsafe`/`.Internal` modules or GHC internal definitions of `IO`/`ST`/`STM`/primops
-  (`GHC.Exts`, `GHC.Base`, `GHC.IO`, `GHC.ST`, `GHC.Prim`, etc.), or enable
-  `IncoherentInstances` unless genuinely necessary — and always attach an explicit
-  `-- SAFETY: ...` rationale explaining why the usage is sound (and keep
-  `IncoherentInstances` strictly out of non-library code).
 - **Separate library bugs from user contract violations:** Do not blame a library for
-  unsoundness triggered by caller violations (unintended infinite loops, self-referential
-  `DerivingVia`, using/passing `undefined` or placeholder `error` stubs or omitting
-  required class members, unjustified `unsafe*`, or unlawful instances). Classify findings
-  into **Library Soundness Bug**, **User Contract Violation**, **Unjustified Unsafe
-  Usage**, or **Ordinary Bug** per
-  [`references/soundness.md`](./references/soundness.md).
+  unsoundness triggered by caller violations. Classify review findings into **Library
+  Soundness Bug**, **User Contract Violation**, **Unjustified Unsafe Usage**, or
+  **Ordinary Bug** per [`references/soundness.md`](./references/soundness.md).
 
 ## Companion tools
 | Need | Use |
