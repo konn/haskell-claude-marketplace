@@ -14,7 +14,7 @@
       "author": {
         "name": "Hiromi ISHII"
       },
-      "description": "A Haskell Language Server plugin for Claude Code"
+      "description": "A Haskell Language Server (HLS) plugin for coding agents"
     },
     {
       "name": "haskell-haddock-skill",
@@ -32,11 +32,11 @@
       "source": "./haskell-skill",
       "version": "0.2.0",
       "category": "development",
-      "tags": ["haskell", "cabal", "development", "workflow"],
+      "tags": ["haskell", "cabal", "development", "workflow", "soundness", "review"],
       "author": {
         "name": "Hiromi ISHII"
       },
-      "description": "Orchestrating super-skill for Haskell (cabal nix-style) development"
+      "description": "Orchestrating super-skill for Haskell (cabal nix-style) development and soundness review"
     },
     {
       "name": "haskell-cabal-gild-skill",

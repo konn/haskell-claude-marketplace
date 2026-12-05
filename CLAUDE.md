@@ -1,14 +1,14 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI coding agents (including Claude Code) when working with code in this repository.
 
 ## What this repository is
 
-A third-party **Claude Code marketplace** for Haskell development. There is no application
-or library to build here — the repository *is* a registry of Claude Code plugins and skills.
-`.claude-plugin/marketplace.json` is the source of truth: each entry in its `plugins` array
-points (via a relative `source`) at a plugin directory in this repo. The marketplace name is
-`konn-haskell-claude-tools`.
+A collection of **Haskell development skills and plugins** for AI coding agents, packaged using
+the Claude Code plugin marketplace layout. There is no application or library to build here — the
+repository *is* a registry of agent skills and plugins. `.claude-plugin/marketplace.json` is the
+source of truth: each entry in its `plugins` array points (via a relative `source`) at a plugin
+directory in this repo. The marketplace name is `konn-haskell-claude-tools`.
 
 The marketplace bundles tools that together cover an end-to-end Haskell workflow. Editing this
 repo means editing JSON manifests and Markdown `SKILL.md` files, not Haskell source.
@@ -19,7 +19,7 @@ repo means editing JSON manifests and Markdown `SKILL.md` files, not Haskell sou
 | --- | --- | --- | --- |
 | `haskell-lsp-plugin/` | LSP plugin | **exists** | Launches `haskell-language-server-wrapper --lsp` for fast typecheck, symbol lookup, rename, diagnostics |
 | `haskell-haddock-skill/` | skill plugin | **exists** | `/haddock`: read local Haddock HTML docs and package source for dependencies; bundles `scripts/locate-dep.sh` to resolve a package to its store/doc/source paths |
-| `haskell-skill/` | skill plugin | **planned** | Orchestrating "super skill" that drives a full Haskell dev workflow |
+| `haskell-skill/` | skill plugin | **exists** | Orchestrating "super skill" that drives a full Haskell dev workflow and includes soundness review guidelines (`skills/haskell/references/soundness.md`) |
 | `haskell-cabal-gild-skill/` | skill plugin + hook | **exists** | `/haskell-cabal-gild`: format `.cabal`/`cabal.project` with cabal-gild; on-save hook reformats cabal files and refreshes `discover` module lists |
 | `haskell-format-skill/` | skill plugin + hook | **exists** | `/haskell-format`: format `.hs`/`.lhs`/`.hsig` with fourmolu/ormolu/stylish-haskell; on-save hook formats sources |
 | `claude-hoogle` (external) | dependency | external | Provides `hoogle:search` + `hoogle:remote`; lives at https://github.com/m4dc4p/claude-hoogle |
@@ -47,6 +47,7 @@ Core development principles the `haskell-skill` is meant to encode (relevant whe
 - Apply the formatter **before** compiling — `/haskell-format` for sources, `/haskell-cabal-gild`
   for `.cabal`/`cabal.project` files (both also run via on-save hooks).
 - Prefer `(<>)` over `(++)`; run `hpack` after editing any `package.yaml`.
+- Enforce Haskell soundness & safety review rules (see `haskell-skill/skills/haskell/references/soundness.md`): maintain safe-API soundness, justify every `unsafe*` / `.Internal` / `.Unsafe` / `IncoherentInstances` usage with a `-- SAFETY:` comment, and distinguish library soundness bugs from user contract violations.
 
 ## haskell-haddock-skill: resolving local docs and source (the non-trivial part)
 
@@ -92,11 +93,13 @@ When authoring or editing manifests, follow these schemas (existing files are th
   [{ type: "command", command, timeout? }] }]`. `matcher` is a pipe-separated tool-name pattern
   (e.g. `"Write|Edit|MultiEdit"`); reference plugin files via `${CLAUDE_PLUGIN_ROOT}`. A `command`
   hook reads the event JSON from stdin (e.g. `.tool_input.file_path`) and may print a JSON object
-  with `hookSpecificOutput.additionalContext` to feed text back to Claude. See
+  with `hookSpecificOutput.additionalContext` to feed text back to the agent. See
   `haskell-cabal-gild-skill/hooks/hooks.json` and `haskell-format-skill/hooks/hooks.json`.
 - **`<plugin>/skills/<name>/SKILL.md`** — YAML frontmatter (`name`, `description`; optional
-  `allowed-tools`, `version`) followed by Markdown instructions. The `description` should state
-  *when to trigger* and include trigger words, since it is what Claude matches against.
+  `allowed-tools`, `version`) followed by Markdown instructions (and optional supporting docs
+  under `references/`). The `description` should state *when to trigger* and include trigger
+  words, since it is what agents match against. Avoid agent-specific wording in skill prose so
+  skills remain usable across coding agents.
 
 ## Testing changes locally
 

@@ -1,9 +1,11 @@
-# Haskell Claude Tools
+# Haskell Agent Skills & Tools
 
-An opinionated, third-party [Claude Code](https://claude.com/claude-code) plugin marketplace for **Haskell
-development**. It bundles a Language Server plugin, a local documentation/source reader, on-save
-formatters for sources and cabal files, and an orchestrating "super-skill" that ties them together
-into one cabal-native workflow.
+An opinionated collection of **Haskell development** skills and plugins for AI coding agents,
+packaged as a [Claude Code](https://claude.com/claude-code) plugin marketplace (with standalone
+`SKILL.md` skills usable by any Agent Skills–compatible agent). It bundles a Language Server
+plugin, a local documentation/source reader, on-save formatters for sources and cabal files, and
+an orchestrating "super-skill" (including Haskell soundness review guidelines) that ties them
+together into one cabal-native workflow.
 
 Marketplace name: `konn-haskell-claude-tools`.
 
@@ -15,7 +17,7 @@ Marketplace name: `konn-haskell-claude-tools`.
 | `haskell-haddock-skill` | Read **local** Haddock HTML docs and package source for your cabal dependencies; falls back to Hackage for the rest | `/haddock <package> [module]` |
 | `haskell-format-skill` | Format `.hs`/`.lhs`/`.hsig` sources with the project's formatter (fourmolu/ormolu/stylish-haskell); on-save hook formats automatically | `/haskell-format` |
 | `haskell-cabal-gild-skill` | Format `.cabal`/`cabal.project` files with [cabal-gild](https://github.com/tfausak/cabal-gild); on-save hook formats automatically and refreshes `discover` module lists | `/haskell-cabal-gild` |
-| `haskell-skill` | Orchestrating super-skill for cabal nix-style development; drives the LSP, Haddock, Hoogle, and the formatters | `/haskell` (or any Haskell dev task) |
+| `haskell-skill` | Orchestrating super-skill for cabal nix-style development and soundness reviews; drives the LSP, Haddock, Hoogle, and the formatters | `/haskell` (or any Haskell dev / soundness review task) |
 
 The Hoogle search skills (`/hoogle:search`, `/hoogle:remote`) come from the external
 [`claude-hoogle`](https://github.com/m4dc4p/claude-hoogle) marketplace, which `haskell-skill`
@@ -23,7 +25,7 @@ declares as a dependency.
 
 ## Requirements
 
-- **Claude Code** with plugin support.
+- **An AI coding agent** that supports Agent Skills (`SKILL.md`), or **Claude Code** with plugin support for marketplace installation, hooks, and LSP integration.
 - **[haskell-language-server](https://haskell-language-server.readthedocs.io/)** — `haskell-language-server-wrapper` must be on your `PATH` (e.g. installed via [GHCup](https://www.haskell.org/ghcup/)) for `haskell-lsp-plugin`.
 - **cabal ≥ 3.12** and GHC, used in nix-style (`cabal.project`) mode. `haskell-haddock-skill` relies on `cabal path` and `dist-newstyle/cache/plan.json`.
 - For the formatting plugins (used by their on-save hooks): **[cabal-gild](https://github.com/tfausak/cabal-gild)** for `haskell-cabal-gild-skill`, and one of **[fourmolu](https://github.com/fourmolu/fourmolu)** / **[ormolu](https://github.com/tweag/ormolu)** / **[stylish-haskell](https://github.com/haskell/stylish-haskell)** for `haskell-format-skill`. If a tool isn't on your `PATH`, its hook quietly does nothing.
@@ -58,11 +60,14 @@ Install individual pieces instead if you prefer:
 
 ## Using the tools
 
-### `/haskell` — development workflow
+### `/haskell` — development workflow & soundness review
 The entry point for Haskell work. It treats `cabal.project` as the source of truth, works
 package-by-package, formats before compiling (via `/haskell-format` and `/haskell-cabal-gild`),
 prefers the LSP over a full `cabal build` for quick feedback, and prefers local documentation over
-remote lookups. It delegates to `/haddock` and the Hoogle skills for API discovery.
+remote lookups. It delegates to `/haddock` and the Hoogle skills for API discovery, and includes
+soundness review guidelines (`references/soundness.md`) covering safe vs. `.Internal`/`.Unsafe`
+boundaries, `SAFETY:` justification rules, GHC soundness pitfalls, and triaging library soundness
+bugs vs. user contract violations.
 
 ### `/haddock` — local docs & source
 Reads documentation and source for your project's dependencies from cabal's local store and
@@ -94,13 +99,13 @@ modules.
 
 ### `haskell-lsp-plugin` — language server
 Launches `haskell-language-server-wrapper --lsp` for `.hs`, `.lhs`, `.hsig`, and `.cabal` files.
-Once installed, Claude uses it automatically for type information and refactors.
+Once installed, the agent uses it automatically for type information and refactors.
 
 ## Development
 
 This repository is itself a marketplace — see [`CLAUDE.md`](./CLAUDE.md) for the architecture and
 the manifest conventions (`marketplace.json`, `plugin.json`, `.lsp.json`, `SKILL.md`). To test
-changes locally, point Claude Code at your working copy:
+changes locally in Claude Code, point it at your working copy:
 
 ```text
 /plugin marketplace add /path/to/haskell-claude-marketplace

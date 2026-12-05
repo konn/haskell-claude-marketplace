@@ -1,6 +1,6 @@
 {
   "name": "haskell-skill",
-  "description": "Orchestrating super-skill for developing Haskell projects with cabal nix-style builds",
+  "description": "Orchestrating super-skill for Haskell (cabal nix-style) development and soundness review",
   "version": "0.2.0",
   "author": {
     "name": "Hiromi ISHII"
