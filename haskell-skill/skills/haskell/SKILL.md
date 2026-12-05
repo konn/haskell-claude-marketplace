@@ -1,14 +1,15 @@
 ---
 name: haskell
 description: |
-  Super-skill for developing and reviewing Haskell projects with cabal nix-style builds. Orchestrates the Haskell Language Server, Haddock, Hoogle, formatters, and soundness review guidelines into one workflow instead of duplicating them. Use when: (1) writing/editing/refactoring Haskell (.hs/.lhs/.hsig/.cabal/package.yaml) code, (2) building or typechecking a cabal project, (3) fixing compiler or type errors, (4) renaming or looking up symbols, (5) adding or changing dependencies, (6) reviewing Haskell code for soundness, auditing `unsafe*` / `.Internal` / `.Unsafe` usage, checking type-safety invariants or roles, or distinguishing library soundness bugs from user contract violations. Treats cabal.project as the source of truth, prefers the LSP before full builds, and local docs over remote. Trigger: "/haskell" or any Haskell development or soundness review task.
+  Super-skill for developing, testing, and reviewing Haskell projects with cabal nix-style builds. Orchestrates the Haskell Language Server, Haddock, Hoogle, formatters, testing guidelines, and soundness review guidelines into one workflow instead of duplicating them. Use when: (1) writing/editing/refactoring Haskell (.hs/.lhs/.hsig/.cabal/package.yaml) code, (2) building or typechecking a cabal project, (3) fixing compiler or type errors, (4) renaming or looking up symbols, (5) adding or changing dependencies, (6) writing, organizing, or reviewing Haskell tests (property-based testing with falsify/QuickCheck, inspection/golden/doctest, deferred type-error tests), (7) reviewing Haskell code for soundness, auditing `unsafe*` / `.Internal` / `.Unsafe` usage, checking type-safety invariants or roles, or distinguishing library soundness bugs from user contract violations. Treats cabal.project as the source of truth, prefers the LSP before full builds, and local docs over remote. Trigger: "/haskell" or any Haskell development, testing, or soundness review task.
 ---
 
 # Haskell Development Super-Skill
 
-The entry point for Haskell development and code review. It **coordinates** the companion
-Haskell tools and skills (LSP, Haddock, Hoogle, formatters) rather than reimplementing
-them, and enforces Haskell soundness guidelines when implementing or auditing code.
+The entry point for Haskell development, testing, and code review. It **coordinates**
+the companion Haskell tools and skills (LSP, Haddock, Hoogle, formatters) rather than
+reimplementing them, and enforces Haskell testing and soundness guidelines when
+implementing, testing, or auditing code.
 
 ## Ground rules
 - **cabal nix-style builds only.** `cabal.project` (+ `cabal.project.local`) is the source of
@@ -34,7 +35,9 @@ them, and enforces Haskell soundness guidelines when implementing or auditing co
    - `/hoogle:remote` — remote Hoogle, only when local search is insufficient.
 4. **Build** with cabal once the LSP is clean: `cabal build <pkg>`. Fix errors, then move to the
    next package.
-5. **Test**: `cabal test <pkg>` (or `cabal run <pkg>:<test-suite>`).
+5. **Test**: Run `cabal test <pkg>` (or `cabal run <pkg>:<test-suite>`). When adding,
+   refactoring, or debugging tests, follow [Testing](#testing) below and read
+   [`references/testing.md`](./references/testing.md).
 6. **Completion gate — verify no contract violations or unsoundness.** Do **not** declare any
    Haskell coding task finished until the diff passes the **Completion gate** in
    [Soundness & safety](#soundness--safety) below (even when soundness was not explicitly
@@ -48,6 +51,37 @@ them, and enforces Haskell soundness guidelines when implementing or auditing co
   docs refresh.
 - After dependencies change, `/haddock` will not resolve new packages locally until
   `cabal build all` has run (and `documentation: True` is set).
+
+## Testing
+
+Read [`references/testing.md`](./references/testing.md) before writing, reorganizing, or
+reviewing Haskell tests. Core principles to always apply:
+
+- **Match existing tooling, or confirm before introducing new tooling:** If the project
+  already has tests, use libraries compatible and consistent with the existing test
+  tooling. If none exists, ask the user's preference first; if they have none, propose
+  **`tasty`** + **`falsify`** (or **`QuickCheck`**) and get their confirmation before
+  using/adding them.
+- **Property-based testing first (selective regressions):** A concise regression test for
+  a bug's minimal reproducer is still valuable, but do not pile on many similar
+  regression tests — first check whether a general property covers the behavior.
+- **Test behavior, not brittle snapshots:** Do not add regression tests for every minor
+  change (removed imports, routine type refactors, etc.) that merely pin the current
+  implementation and explode test count.
+- **Organize & name by scope:** Keep single-module API tests separated per module,
+  multi-module integration tests in dedicated module(s) (using multi-step APIs like
+  `tasty-hunit`'s `testCaseSteps` when supported), and optimization/performance checks in
+  `inspection-testing`. Give tests names that accurately reflect what they test (concise
+  equations/laws are fine for equational/order properties). Use framework auto-discovery
+  (`tasty-discover`, etc.), `doctest` when doctest comments exist, and golden files
+  instead of hardcoding large test data.
+- **Deferred type-error tests (`-fdefer-type-errors`):** Isolate ill-typed snippets in a
+  dedicated `-fdefer-type-errors` module and evaluate them deeply from a normal test
+  module via `try`, asserting both `TypeError` and its expected message — **never** use
+  `expectFailure` to test compile-time type errors.
+- **GHC version differences:** Branch on a small `GHCVer` utility module covering only the
+  package's `tested-with` major versions with lower/upper out-of-range sentinels (see
+  [`references/testing.md`](./references/testing.md)).
 
 ## Soundness & safety
 
@@ -100,4 +134,5 @@ review, designing safe vs. `.Internal`/`.Unsafe` module boundaries, or writing/a
 | Format `.cabal` / `cabal.project` files | `/haskell-cabal-gild` |
 | Docs / source of a dependency | `/haddock` |
 | Find a function by name or type | `/hoogle:search`, then `/hoogle:remote` |
+| Writing, organizing, or reviewing tests | [`references/testing.md`](./references/testing.md) |
 | Soundness review, unsafe audits, API safety contracts | [`references/soundness.md`](./references/soundness.md) |

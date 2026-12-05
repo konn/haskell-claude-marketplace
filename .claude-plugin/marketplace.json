@@ -30,13 +30,13 @@
     {
       "name": "haskell-skill",
       "source": "./haskell-skill",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "development",
-      "tags": ["haskell", "cabal", "development", "workflow", "soundness", "review"],
+      "tags": ["haskell", "cabal", "development", "workflow", "testing", "soundness", "review"],
       "author": {
         "name": "Hiromi ISHII"
       },
-      "description": "Orchestrating super-skill for Haskell (cabal nix-style) development and soundness review"
+      "description": "Orchestrating super-skill for Haskell (cabal nix-style) development, testing, and soundness review"
     },
     {
       "name": "haskell-cabal-gild-skill",

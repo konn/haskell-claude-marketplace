@@ -19,7 +19,7 @@ repo means editing JSON manifests and Markdown `SKILL.md` files, not Haskell sou
 | --- | --- | --- | --- |
 | `haskell-lsp-plugin/` | LSP plugin | **exists** | Launches `haskell-language-server-wrapper --lsp` for fast typecheck, symbol lookup, rename, diagnostics |
 | `haskell-haddock-skill/` | skill plugin | **exists** | `/haddock`: read local Haddock HTML docs and package source for dependencies; bundles `scripts/locate-dep.sh` to resolve a package to its store/doc/source paths |
-| `haskell-skill/` | skill plugin | **exists** | Orchestrating "super skill" that drives a full Haskell dev workflow and includes soundness review guidelines (`skills/haskell/references/soundness.md`) |
+| `haskell-skill/` | skill plugin | **exists** | Orchestrating "super skill" that drives a full Haskell dev workflow and includes testing (`skills/haskell/references/testing.md`) and soundness review (`skills/haskell/references/soundness.md`) guidelines |
 | `haskell-cabal-gild-skill/` | skill plugin + hook | **exists** | `/haskell-cabal-gild`: format `.cabal`/`cabal.project` with cabal-gild; on-save hook reformats cabal files and refreshes `discover` module lists |
 | `haskell-format-skill/` | skill plugin + hook | **exists** | `/haskell-format`: format `.hs`/`.lhs`/`.hsig` with fourmolu/ormolu/stylish-haskell; on-save hook formats sources |
 | `claude-hoogle` (external) | dependency | external | Provides `hoogle:search` + `hoogle:remote`; lives at https://github.com/m4dc4p/claude-hoogle |
@@ -47,6 +47,7 @@ Core development principles the `haskell-skill` is meant to encode (relevant whe
 - Apply the formatter **before** compiling — `/haskell-format` for sources, `/haskell-cabal-gild`
   for `.cabal`/`cabal.project` files (both also run via on-save hooks).
 - Prefer `(<>)` over `(++)`; run `hpack` after editing any `package.yaml`.
+- Follow Haskell testing guidelines (see `haskell-skill/skills/haskell/references/testing.md`): stay consistent with existing test tooling (or ask the user first and confirm before adopting `tasty` + `falsify` / `QuickCheck`); prefer property-based testing over piling on many similar regression tests or brittle snapshot tests that over-pin implementation details (concise minimal-repro regressions for real bug fixes remain valuable); separate per-module API tests, multi-module integration tests (using multi-step APIs like `tasty-hunit`'s `testCaseSteps`), and `inspection-testing` optimization checks; use accurate/equational test names, auto-discovery, `doctest`, and golden files for large fixtures; isolate `-fdefer-type-errors` cases in a separate module and assert specific `TypeError` exceptions via `try` (never `expectFailure`); and branch on GHC version differences via a `tested-with`-bounded `GHCVer` helper.
 - Enforce Haskell soundness & safety rules (see `haskell-skill/skills/haskell/references/soundness.md`) both as a mandatory pre-completion contract-violation gate during everyday coding and during explicit soundness reviews: maintain safe-API soundness, forbid bottom stubs / self-loops / unlawful instances, justify every `unsafe*` / `.Internal` / `.Unsafe` / GHC-internal / `IncoherentInstances` usage with a `-- SAFETY:` comment, and distinguish library soundness bugs from user contract violations.
 
 ## haskell-haddock-skill: resolving local docs and source (the non-trivial part)

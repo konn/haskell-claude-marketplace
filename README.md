@@ -4,7 +4,7 @@ An opinionated collection of **Haskell development** skills and plugins for AI c
 packaged as a [Claude Code](https://claude.com/claude-code) plugin marketplace (with standalone
 `SKILL.md` skills usable by any Agent Skills–compatible agent). It bundles a Language Server
 plugin, a local documentation/source reader, on-save formatters for sources and cabal files, and
-an orchestrating "super-skill" (including Haskell soundness review guidelines) that ties them
+an orchestrating "super-skill" (including Haskell testing and soundness review guidelines) that ties them
 together into one cabal-native workflow.
 
 Marketplace name: `konn-haskell-claude-tools`.
@@ -17,7 +17,7 @@ Marketplace name: `konn-haskell-claude-tools`.
 | `haskell-haddock-skill` | Read **local** Haddock HTML docs and package source for your cabal dependencies; falls back to Hackage for the rest | `/haddock <package> [module]` |
 | `haskell-format-skill` | Format `.hs`/`.lhs`/`.hsig` sources with the project's formatter (fourmolu/ormolu/stylish-haskell); on-save hook formats automatically | `/haskell-format` |
 | `haskell-cabal-gild-skill` | Format `.cabal`/`cabal.project` files with [cabal-gild](https://github.com/tfausak/cabal-gild); on-save hook formats automatically and refreshes `discover` module lists | `/haskell-cabal-gild` |
-| `haskell-skill` | Orchestrating super-skill for cabal nix-style development and soundness reviews; drives the LSP, Haddock, Hoogle, and the formatters | `/haskell` (or any Haskell dev / soundness review task) |
+| `haskell-skill` | Orchestrating super-skill for cabal nix-style development, testing, and soundness reviews; drives the LSP, Haddock, Hoogle, and the formatters | `/haskell` (or any Haskell dev / testing / soundness review task) |
 
 The Hoogle search skills (`/hoogle:search`, `/hoogle:remote`) come from the external
 [`claude-hoogle`](https://github.com/m4dc4p/claude-hoogle) marketplace, which `haskell-skill`
@@ -60,15 +60,19 @@ Install individual pieces instead if you prefer:
 
 ## Using the tools
 
-### `/haskell` — development workflow & soundness review
+### `/haskell` — development workflow, testing & soundness review
 The entry point for Haskell work. It treats `cabal.project` as the source of truth, works
 package-by-package, formats before compiling (via `/haskell-format` and `/haskell-cabal-gild`),
 prefers the LSP over a full `cabal build` for quick feedback, and prefers local documentation over
-remote lookups. It delegates to `/haddock` and the Hoogle skills for API discovery, enforces a
-pre-completion contract-violation gate during everyday coding, and includes soundness review
-guidelines (`references/soundness.md`) covering safe vs. `.Internal`/`.Unsafe`/GHC-internal
-boundaries, `SAFETY:` justification rules, GHC soundness pitfalls, and triaging library soundness
-bugs vs. user contract violations.
+remote lookups. It delegates to `/haddock` and the Hoogle skills for API discovery, includes
+testing guidelines (`references/testing.md`) covering tooling selection (`tasty` +
+`falsify` / `QuickCheck` with user confirmation when no suite exists), property-based
+testing, test organization and naming, `inspection-testing`, golden/doctest/discovery
+conventions, two-module `-fdefer-type-errors` checks, and `GHCVer` branching, enforces a
+pre-completion contract-violation gate during everyday coding, and includes soundness review guidelines
+(`references/soundness.md`) covering safe vs. `.Internal`/`.Unsafe`/GHC-internal boundaries,
+`SAFETY:` justification rules, GHC soundness pitfalls, and triaging library soundness bugs vs.
+user contract violations.
 
 ### `/haddock` — local docs & source
 Reads documentation and source for your project's dependencies from cabal's local store and
