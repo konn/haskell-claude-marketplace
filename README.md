@@ -1,11 +1,18 @@
 # Haskell Agent Skills & Tools
 
 An opinionated collection of **Haskell development** skills and plugins for AI coding agents,
-packaged as a [Claude Code](https://claude.com/claude-code) plugin marketplace (with standalone
-`SKILL.md` skills usable by any Agent Skills–compatible agent). It bundles a Language Server
-plugin, a local documentation/source reader, on-save formatters for sources and cabal files, and
-an orchestrating "super-skill" (including Haskell testing and soundness review guidelines) that ties them
-together into one cabal-native workflow.
+packaged according to the **[Agent Plugins 1.0.0](https://agent-plugins.org)** open specification
+(`plugin.json` + [Agent Skills](https://agentskills.io) `SKILL.md`) with first-class support for:
+
+- **[Claude Code](https://claude.com/claude-code)** (`.claude-plugin/marketplace.json`)
+- **[OpenAI Codex](https://openai.com/codex)** (`.agents/plugins/marketplace.json` & `.codex-plugin/plugin.json`)
+- **[Cursor](https://cursor.com)** (`.cursor-plugin/marketplace.json` & `.cursor-plugin/plugin.json`)
+- **[Grok Build](https://x.ai)** (`.grok-plugin/marketplace.json` & `.grok-plugin/plugin.json`)
+- **[Google Antigravity](https://antigravity.google)** (root `plugin.json`, root `hooks.json`, `.agents/plugins.json`)
+
+It bundles a Language Server plugin, a local documentation/source reader, on-save formatters for
+sources and cabal files, and an orchestrating "super-skill" (including Haskell testing and
+soundness review guidelines) that ties them together into one cabal-native workflow.
 
 Marketplace name: `konn-haskell-claude-tools`.
 
@@ -21,35 +28,42 @@ Marketplace name: `konn-haskell-claude-tools`.
 
 The Hoogle search skills (`/hoogle:search`, `/hoogle:remote`) come from the external
 [`claude-hoogle`](https://github.com/m4dc4p/claude-hoogle) marketplace, which `haskell-skill`
-declares as a dependency.
+declares as a dependency in its Claude Code manifest.
+
+## Client compatibility matrix
+
+| Client | Skills (`SKILL.md`) | On-save formatting hooks | HLS (`.lsp.json`) | Catalog / Entrypoint |
+| --- | :---: | :---: | :---: | --- |
+| **Claude Code** | ✅ | ✅ (`PostToolUse`) | ✅ (`haskell-lsp-plugin`) | `.claude-plugin/marketplace.json` |
+| **Grok Build** | ✅ | ✅ (`PostToolUse`) | ✅ (`haskell-lsp-plugin`) | `.grok-plugin/marketplace.json` |
+| **OpenAI Codex** | ✅ | ✅ (`PostToolUse`, incl. `apply_patch`) | Via MCP bridge / IDE | `.agents/plugins/marketplace.json` |
+| **Cursor** | ✅ | ✅ (`afterFileEdit`) | Via VS Code `haskell.haskell` ext | `.cursor-plugin/marketplace.json` |
+| **Google Antigravity** | ✅ | ✅ (`PostToolUse` via root `hooks.json`) | Via IDE Haskell ext | `<plugin>/plugin.json` & `.agents/plugins.json` |
+| **Any Agent Plugins 1.0.0 client** | ✅ | Client-dependent | Client-dependent | `<plugin>/plugin.json` (`agent-plugins.org`) |
 
 ## Requirements
 
-- **An AI coding agent** that supports Agent Skills (`SKILL.md`), or **Claude Code** with plugin support for marketplace installation, hooks, and LSP integration.
-- **[haskell-language-server](https://haskell-language-server.readthedocs.io/)** — `haskell-language-server-wrapper` must be on your `PATH` (e.g. installed via [GHCup](https://www.haskell.org/ghcup/)) for `haskell-lsp-plugin`.
+- **An AI coding agent** supporting [Agent Plugins 1.0.0](https://agent-plugins.org) / [Agent Skills](https://agentskills.io) (Claude Code, Codex, Cursor, Grok Build, Antigravity, etc.).
+- **`jq`** — used by the on-save hook scripts and `locate-dep.sh`.
+- **[haskell-language-server](https://haskell-language-server.readthedocs.io/)** — `haskell-language-server-wrapper` must be on your `PATH` (e.g. installed via [GHCup](https://www.haskell.org/ghcup/)) for `haskell-lsp-plugin` (or your IDE's Haskell extension).
 - **cabal ≥ 3.12** and GHC, used in nix-style (`cabal.project`) mode. `haskell-haddock-skill` relies on `cabal path` and `dist-newstyle/cache/plan.json`.
 - For the formatting plugins (used by their on-save hooks): **[cabal-gild](https://github.com/tfausak/cabal-gild)** for `haskell-cabal-gild-skill`, and one of **[fourmolu](https://github.com/fourmolu/fourmolu)** / **[ormolu](https://github.com/tweag/ormolu)** / **[stylish-haskell](https://github.com/haskell/stylish-haskell)** for `haskell-format-skill`. If a tool isn't on your `PATH`, its hook quietly does nothing.
-- The **[`claude-hoogle`](https://github.com/m4dc4p/claude-hoogle)** marketplace, for the Hoogle skills (see Installation).
+- Optional: the **[`claude-hoogle`](https://github.com/m4dc4p/claude-hoogle)** marketplace, for the Hoogle skills.
 
 ## Installation
 
-Add this marketplace, then install the plugin(s) you want:
+### Claude Code
+
+`haskell-skill` depends on the `hoogle` plugin from `claude-hoogle`. Add `claude-hoogle` first so
+the cross-marketplace dependency resolves, then add this marketplace and install:
 
 ```text
+/plugin marketplace add https://github.com/m4dc4p/claude-hoogle
 /plugin marketplace add https://github.com/konn/haskell-claude-marketplace
 /plugin install haskell-skill@konn-haskell-claude-tools
 ```
 
-`haskell-skill` depends on the `hoogle` plugin from another marketplace. Because Claude Code does
-not silently pull plugins across marketplaces, **add `claude-hoogle` first** so the dependency can
-resolve:
-
-```text
-/plugin marketplace add https://github.com/m4dc4p/claude-hoogle
-/plugin install haskell-skill@konn-haskell-claude-tools
-```
-
-Install individual pieces instead if you prefer:
+Or install individual plugins:
 
 ```text
 /plugin install haskell-lsp-plugin@konn-haskell-claude-tools
@@ -57,6 +71,78 @@ Install individual pieces instead if you prefer:
 /plugin install haskell-format-skill@konn-haskell-claude-tools
 /plugin install haskell-cabal-gild-skill@konn-haskell-claude-tools
 ```
+
+### OpenAI Codex
+
+This repository includes `.agents/plugins/marketplace.json` and root `plugin.json` (plus
+`.codex-plugin/plugin.json`) manifests. Clone the repository and register the local marketplace or
+install individual plugins:
+
+```sh
+git clone https://github.com/konn/haskell-claude-marketplace
+codex plugin marketplace add ./haskell-claude-marketplace
+```
+
+Then install `haskell-skill`, `haskell-haddock-skill`, `haskell-format-skill`, and
+`haskell-cabal-gild-skill` from the marketplace (or via `/plugins` in Codex).
+
+### Cursor
+
+This repository includes `.cursor-plugin/marketplace.json`, per-plugin `.cursor-plugin/plugin.json`
+manifests, and Cursor `afterFileEdit` hook configs (`hooks/hooks-cursor.json`). Add this repository
+as a Cursor plugin marketplace (or install individual plugin directories) and install the
+`haskell.haskell` VS Code extension for Haskell Language Server support.
+
+### Grok Build
+
+This repository includes `.grok-plugin/marketplace.json` and per-plugin `.grok-plugin/plugin.json`
+manifests (including `.lsp.json` support for `haskell-lsp-plugin`):
+
+```sh
+grok plugin marketplace add konn/haskell-claude-marketplace
+grok plugin install haskell-skill
+grok plugin install haskell-lsp-plugin
+grok plugin install haskell-haddock-skill
+grok plugin install haskell-format-skill
+grok plugin install haskell-cabal-gild-skill
+```
+
+For local testing from a checkout, you can also load a plugin directly with
+`grok --plugin-dir ./haskell-skill`.
+
+### Google Antigravity
+
+Each plugin directory ships an Agent Plugins 1.0.0 root `plugin.json` (and root `hooks.json` for
+the two on-save formatting plugins), validated with `agy plugin validate`.
+
+Install directly from GitHub via `agy`:
+
+```sh
+agy plugin install https://github.com/konn/haskell-claude-marketplace/tree/main/haskell-skill
+agy plugin install https://github.com/konn/haskell-claude-marketplace/tree/main/haskell-haddock-skill
+agy plugin install https://github.com/konn/haskell-claude-marketplace/tree/main/haskell-format-skill
+agy plugin install https://github.com/konn/haskell-claude-marketplace/tree/main/haskell-cabal-gild-skill
+```
+
+Or clone the repository once and inherit `.agents/plugins.json` from your global
+`~/.gemini/config/plugins.json`:
+
+```json
+{
+  "inherits": [
+    {
+      "path": "/path/to/haskell-claude-marketplace/.agents/plugins.json"
+    }
+  ]
+}
+```
+
+### Standalone Agent Skills (`SKILL.md`)
+
+Every skill under `<plugin>/skills/<skill-name>/` is self-contained (including
+`haskell-haddock-skill/skills/haddock/scripts/locate-dep.sh` and
+`haskell-skill/skills/haskell/references/`) and can be copied or symlinked directly into
+`~/.agents/skills/` or `<project>/.agents/skills/` for any Agent Skills–compatible tool.
 
 ## Using the tools
 
@@ -83,17 +169,18 @@ cabal configure --enable-documentation   # ensures `documentation: True`
 cabal build all                           # materialises docs/source for dependencies
 ```
 
-It then resolves each dependency with the bundled `scripts/locate-dep.sh`, which uses `cabal path`
-and the `UnitId` recorded in `dist-newstyle/cache/plan.json` (cabal abbreviates package names in
-the store, so paths cannot be guessed from the package name) to print the store, Haddock-HTML, and
-source-tarball paths. GHC boot libraries fall back to `ghc-pkg field … haddock-html`; packages
-outside the dependency set fall back to [Hackage](https://hackage.haskell.org).
+It then resolves each dependency with the bundled `skills/haddock/scripts/locate-dep.sh`, which uses
+`cabal path` and the `UnitId` recorded in `dist-newstyle/cache/plan.json` (cabal abbreviates package
+names in the store, so paths cannot be guessed from the package name) to print the store,
+Haddock-HTML, and source-tarball paths. GHC boot libraries fall back to `ghc-pkg field … haddock-html`;
+packages outside the dependency set fall back to [Hackage](https://hackage.haskell.org).
 
 ### `/haskell-format` — format sources
 Formats `.hs`/`.lhs`/`.hsig` with the project's formatter, chosen by config (`fourmolu.yaml` /
 `.fourmolu.yaml` → fourmolu, `.stylish-haskell.yaml` → stylish-haskell) or the first of
 fourmolu → ormolu → stylish-haskell found on `PATH`. An on-save hook runs it automatically whenever
-such a file is written, so code stays formatted without an explicit call.
+such a file is written (supporting Claude Code, Codex `apply_patch`, Cursor `afterFileEdit`, Grok
+Build, and Antigravity `PostToolUse`), so code stays formatted without an explicit call.
 
 ### `/haskell-cabal-gild` — format cabal & project files
 Formats `.cabal` and `cabal.project*` files with [cabal-gild](https://github.com/tfausak/cabal-gild)
@@ -104,17 +191,14 @@ modules.
 
 ### `haskell-lsp-plugin` — language server
 Launches `haskell-language-server-wrapper --lsp` for `.hs`, `.lhs`, `.hsig`, and `.cabal` files.
-Once installed, the agent uses it automatically for type information and refactors.
+Supported natively by Claude Code and Grok Build; in IDE-based agents (Cursor, Antigravity IDE),
+install the Haskell language extension instead.
 
 ## Development
 
-This repository is itself a marketplace — see [`CLAUDE.md`](./CLAUDE.md) for the architecture and
-the manifest conventions (`marketplace.json`, `plugin.json`, `.lsp.json`, `SKILL.md`). To test
-changes locally in Claude Code, point it at your working copy:
-
-```text
-/plugin marketplace add /path/to/haskell-claude-marketplace
-```
+See [`AGENTS.md`](./AGENTS.md) (and [`CLAUDE.md`](./CLAUDE.md)) for the multi-client architecture,
+the `agent-plugins.org` 1.0.0 closed-schema rules, hook payload contracts, and local validation
+commands.
 
 ## Author
 

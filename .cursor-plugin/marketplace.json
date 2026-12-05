@@ -1,0 +1,31 @@
+{
+  "name": "konn-haskell-claude-tools",
+  "owner": {
+    "name": "Hiromi Ishii"
+  },
+  "metadata": {
+    "description": "Opinionated Haskell development skills and on-save formatting plugins for AI coding agents"
+  },
+  "plugins": [
+    {
+      "name": "haskell-skill",
+      "source": "./haskell-skill",
+      "description": "Orchestrating super-skill for Haskell (cabal nix-style) development, testing, and soundness review"
+    },
+    {
+      "name": "haskell-haddock-skill",
+      "source": "./haskell-haddock-skill",
+      "description": "Read local Haddock docs and package source for cabal dependencies"
+    },
+    {
+      "name": "haskell-format-skill",
+      "source": "./haskell-format-skill",
+      "description": "Format .hs/.lhs/.hsig sources with fourmolu/ormolu/stylish-haskell; on-save hook formats sources"
+    },
+    {
+      "name": "haskell-cabal-gild-skill",
+      "source": "./haskell-cabal-gild-skill",
+      "description": "Format .cabal/cabal.project files with cabal-gild; on-save hook keeps cabal files formatted"
+    }
+  ]
+}

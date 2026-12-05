@@ -31,7 +31,8 @@ fourmolu -i <file>        # or: ormolu -i <file> / stylish-haskell -i <file>
 ```
 
 ## Automatic on save
-This plugin installs a `PostToolUse` hook (`scripts/haskell-format-on-save.sh`) that formats any
+This plugin installs an on-save hook (`scripts/haskell-format-on-save.sh`, wired to `PostToolUse`
+in Claude Code / Codex / Grok Build / Antigravity and `afterFileEdit` in Cursor) that formats any
 `.hs`/`.lhs`/`.hsig` file in place right after it is written. After the hook reformats a file,
 re-read it before editing again. Manual invocation is mainly for bulk formatting.
 

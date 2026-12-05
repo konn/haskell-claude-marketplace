@@ -24,10 +24,11 @@ implementing, testing, or auditing code.
 
 ## Workflow
 1. **Edit** the code (format first).
-2. **Typecheck with the LSP before any full build.** With `haskell-lsp-plugin` installed, use
-   the Haskell Language Server via the LSP tools for diagnostics, hover/types,
-   go-to-definition, find-references, and rename. This is far faster than `cabal build` and is
-   the default for quick feedback and refactors — reach for it *before* a full-scale build.
+2. **Typecheck with the LSP before any full build.** When a Haskell Language Server (HLS) is
+   available — via `haskell-lsp-plugin` (Claude Code / Grok Build) or your editor's Haskell
+   extension — use the LSP tools for diagnostics, hover/types, go-to-definition, find-references,
+   and rename. This is far faster than `cabal build` and is the default for quick feedback and
+   refactors — reach for it *before* a full-scale build.
 3. **Look up APIs** when you need a signature, instance, or implementation. Prefer local
    information over remote to avoid loading Haskell's public infrastructure:
    - `/haddock <pkg> [module]` — local Haddock docs and source for project dependencies (preferred).
@@ -129,7 +130,7 @@ review, designing safe vs. `.Internal`/`.Unsafe` module boundaries, or writing/a
 ## Companion tools
 | Need | Use |
 | --- | --- |
-| Typecheck, types, definitions, references, rename | `haskell-lsp-plugin` (LSP tools) |
+| Typecheck, types, definitions, references, rename | `haskell-lsp-plugin` or IDE Haskell LSP |
 | Format `.hs`/`.lhs`/`.hsig` sources | `/haskell-format` |
 | Format `.cabal` / `cabal.project` files | `/haskell-cabal-gild` |
 | Docs / source of a dependency | `/haddock` |

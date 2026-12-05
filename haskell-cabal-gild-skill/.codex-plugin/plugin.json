@@ -1,0 +1,12 @@
+{
+  "name": "haskell-cabal-gild-skill",
+  "version": "0.3.0",
+  "description": "Format .cabal and cabal.project files with cabal-gild; on-save hook keeps cabal files (and discovered module lists) formatted",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Haskell cabal-gild",
+    "shortDescription": "Format .cabal and cabal.project files with cabal-gild",
+    "category": "Development"
+  }
+}

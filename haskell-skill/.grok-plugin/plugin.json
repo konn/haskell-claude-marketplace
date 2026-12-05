@@ -1,0 +1,12 @@
+{
+  "name": "haskell-skill",
+  "version": "0.4.0",
+  "description": "Orchestrating super-skill for Haskell (cabal nix-style) development, testing, and soundness review",
+  "author": {
+    "name": "Hiromi Ishii",
+    "url": "https://github.com/konn"
+  },
+  "homepage": "https://github.com/konn/haskell-claude-marketplace",
+  "repository": "https://github.com/konn/haskell-claude-marketplace",
+  "skills": "./skills/"
+}

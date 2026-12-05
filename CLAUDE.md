@@ -1,40 +1,47 @@
 # CLAUDE.md
 
-This file provides guidance to AI coding agents (including Claude Code) when working with code in this repository.
+This file provides guidance to AI coding agents (including Claude Code) when working with code in
+this repository. See also [`AGENTS.md`](./AGENTS.md) for the full cross-client layout and
+conventions.
 
 ## What this repository is
 
-A collection of **Haskell development skills and plugins** for AI coding agents, packaged using
-the Claude Code plugin marketplace layout. There is no application or library to build here — the
-repository *is* a registry of agent skills and plugins. `.claude-plugin/marketplace.json` is the
-source of truth: each entry in its `plugins` array points (via a relative `source`) at a plugin
-directory in this repo. The marketplace name is `konn-haskell-claude-tools`.
+A collection of **Haskell development skills and plugins** for AI coding agents, packaged as
+portable [Agent Plugins 1.0.0](https://agent-plugins.org) bundles with marketplace catalogs for
+**Claude Code** (`.claude-plugin/marketplace.json`), **OpenAI Codex**
+(`.agents/plugins/marketplace.json`), **Cursor** (`.cursor-plugin/marketplace.json`), **Grok Build**
+(`.grok-plugin/marketplace.json`), and **Google Antigravity** (`.agents/plugins.json` + root
+`plugin.json` / `hooks.json`).
 
-The marketplace bundles tools that together cover an end-to-end Haskell workflow. Editing this
-repo means editing JSON manifests and Markdown `SKILL.md` files, not Haskell source.
+There is no application or library to build here — the repository *is* a registry of agent skills
+and plugins. The marketplace name is `konn-haskell-claude-tools`. Editing this repo means editing
+JSON manifests, Markdown `SKILL.md` files, and shell helper/hook scripts, not Haskell source.
 
 ## Components and their status
 
 | Path | Kind | Status | Role |
 | --- | --- | --- | --- |
-| `haskell-lsp-plugin/` | LSP plugin | **exists** | Launches `haskell-language-server-wrapper --lsp` for fast typecheck, symbol lookup, rename, diagnostics |
-| `haskell-haddock-skill/` | skill plugin | **exists** | `/haddock`: read local Haddock HTML docs and package source for dependencies; bundles `scripts/locate-dep.sh` to resolve a package to its store/doc/source paths |
+| `haskell-lsp-plugin/` | LSP plugin | **exists** | Launches `haskell-language-server-wrapper --lsp` for fast typecheck, symbol lookup, rename, diagnostics (Claude Code & Grok Build) |
+| `haskell-haddock-skill/` | skill plugin | **exists** | `/haddock`: read local Haddock HTML docs and package source for dependencies; bundles `skills/haddock/scripts/locate-dep.sh` (with compatibility wrapper at `scripts/locate-dep.sh`) |
 | `haskell-skill/` | skill plugin | **exists** | Orchestrating "super skill" that drives a full Haskell dev workflow and includes testing (`skills/haskell/references/testing.md`) and soundness review (`skills/haskell/references/soundness.md`) guidelines |
 | `haskell-cabal-gild-skill/` | skill plugin + hook | **exists** | `/haskell-cabal-gild`: format `.cabal`/`cabal.project` with cabal-gild; on-save hook reformats cabal files and refreshes `discover` module lists |
 | `haskell-format-skill/` | skill plugin + hook | **exists** | `/haskell-format`: format `.hs`/`.lhs`/`.hsig` with fourmolu/ormolu/stylish-haskell; on-save hook formats sources |
 | `claude-hoogle` (external) | dependency | external | Provides `hoogle:search` + `hoogle:remote`; lives at https://github.com/m4dc4p/claude-hoogle |
 
-When you add a planned component, create it as a plugin directory at the repo root and register
-it as a new object in `marketplace.json`'s `plugins` array (mirror the existing
-`haskell-lsp-plugin` entry).
+When you add a component, create its directory at the repo root with a root `plugin.json`
+conforming to `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`, add client-specific
+manifests (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.grok-plugin/` as applicable),
+and register it across the repo-level marketplace catalogs.
 
 ## How the components fit together
 
 `haskell-skill` is the intended entry point. Its design delegates to the other tools rather than
 reimplementing them, in this order of preference:
 
-1. **`haskell-lsp-plugin` before a full build** — use the LSP for typecheck, go-to-definition,
-   symbol search, and rename. Only fall back to `cabal build` when the LSP cannot answer.
+1. **LSP before a full build** — use the Haskell Language Server (via `haskell-lsp-plugin` in
+   Claude Code / Grok Build, or the editor's Haskell extension in Cursor / Antigravity IDE) for
+   typecheck, go-to-definition, symbol search, and rename. Only fall back to `cabal build` when
+   the LSP cannot answer.
 2. **`haskell-haddock-skill` + `/hoogle:search` for API discovery** — look up signatures, docs,
    and source.
 3. **Local information over remote** — read on-disk Haddock/source and use the local LSP before
@@ -53,7 +60,8 @@ Core development principles the `haskell-skill` is meant to encode (relevant whe
 ## haskell-haddock-skill: resolving local docs and source (the non-trivial part)
 
 This skill maps a dependency to on-disk Haddock HTML or unpacked source. The bundled
-`haskell-haddock-skill/scripts/locate-dep.sh <package>` implements steps 1–5 below and prints a
+`haskell-haddock-skill/skills/haddock/scripts/locate-dep.sh <package>` (also reachable via the
+wrapper `haskell-haddock-skill/scripts/locate-dep.sh`) implements steps 1–5 below and prints a
 JSON object `{ store_path, doc_dir, source }` (run it from the project root); `SKILL.md` drives it
 and then reads the resolved files. The algorithm it encodes:
 
@@ -74,45 +82,53 @@ and then reads the resolved files. The algorithm it encodes:
 
 ## File-format conventions
 
-When authoring or editing manifests, follow these schemas (existing files are the reference):
+When authoring or editing manifests, keep all supported client formats in sync (see
+[`AGENTS.md`](./AGENTS.md) for full details):
 
-- **`.claude-plugin/marketplace.json`** — top level: `name`, `owner.name`, `plugins[]`. Each plugin
-  entry needs `name`, `description`, and `source` (here a relative path string like
-  `"./haskell-lsp-plugin"`); optional `category`, `tags`, `author`, `version`. To let a plugin here
-  depend on a plugin from another marketplace, list that marketplace in the top-level
-  `allowCrossMarketplaceDependenciesOn` array (we allow `"claude-hoogle"`).
-- **`<plugin>/.claude-plugin/plugin.json`** — `name` + `description` required; optional `version`,
-  `author`, and `dependencies[]`. A dependency is a plugin name string, or
-  `{ "name", "version"?, "marketplace"? }`; cross-marketplace deps require the target marketplace
-  to be allowlisted in `marketplace.json` (see above). Example: `haskell-skill` depends on
-  `{ "name": "hoogle", "marketplace": "claude-hoogle" }`, which provides `/hoogle:search` and
-  `/hoogle:remote`.
-- **`<plugin>/.lsp.json`** — language-server config: a map of language name → `{ command, args,
-  extensionToLanguage }`. See `haskell-lsp-plugin/.lsp.json`.
-- **`<plugin>/hooks/hooks.json`** — hook config (same schema as `settings.json`'s `hooks`): a
-  top-level `hooks` object keyed by event (e.g. `PostToolUse`), each holding `[{ matcher, hooks:
-  [{ type: "command", command, timeout? }] }]`. `matcher` is a pipe-separated tool-name pattern
-  (e.g. `"Write|Edit|MultiEdit"`); reference plugin files via `${CLAUDE_PLUGIN_ROOT}`. A `command`
-  hook reads the event JSON from stdin (e.g. `.tool_input.file_path`) and may print a JSON object
-  with `hookSpecificOutput.additionalContext` to feed text back to the agent. See
-  `haskell-cabal-gild-skill/hooks/hooks.json` and `haskell-format-skill/hooks/hooks.json`.
+- **`<plugin>/plugin.json`** — Canonical **Agent Plugins 1.0.0** manifest (`$schema`:
+  `"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"`). Closed 10-field schema
+  (`$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`,
+  `keywords`, `extensions`); also read natively by Antigravity.
+- **Repo catalogs**:
+  - `.claude-plugin/marketplace.json` — Claude Code (`source` is `"./<plugin>"`, allowlists
+    `"claude-hoogle"` via `allowCrossMarketplaceDependenciesOn`).
+  - `.agents/plugins/marketplace.json` — OpenAI Codex (`source`: `{"source":"local","path":"./<plugin>"}`).
+  - `.agents/plugins.json` — Google Antigravity workspace/inherited plugin discovery.
+  - `.cursor-plugin/marketplace.json` — Cursor (`source` is `"./<plugin>"`).
+  - `.grok-plugin/marketplace.json` — Grok Build (`source` is `"./<plugin>"`, includes `haskell-lsp-plugin`).
+- **Client plugin manifests** — `<plugin>/.claude-plugin/plugin.json` (may declare
+  `dependencies[]`, e.g., `{ "name": "hoogle", "marketplace": "claude-hoogle" }`),
+  `<plugin>/.codex-plugin/plugin.json`, `<plugin>/.cursor-plugin/plugin.json`, and
+  `<plugin>/.grok-plugin/plugin.json`.
+- **`<plugin>/.lsp.json`** — language-server config (`haskell-lsp-plugin/.lsp.json`).
+- **Hook configs** (for `haskell-cabal-gild-skill` and `haskell-format-skill`):
+  - `<plugin>/hooks/hooks.json` — Claude Code, Grok Build, and Codex (`PostToolUse`,
+    `"Write|Edit|MultiEdit|apply_patch"`, `"\"${CLAUDE_PLUGIN_ROOT}/scripts/...\""`).
+  - `<plugin>/hooks/hooks-cursor.json` — Cursor (`version: 1`, `afterFileEdit`,
+    `"\"${CURSOR_PLUGIN_ROOT}/scripts/...\""`).
+  - `<plugin>/hooks.json` — Antigravity native root hook (`PostToolUse`,
+    `"write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content"`,
+    `"./scripts/..."`).
 - **`<plugin>/skills/<name>/SKILL.md`** — YAML frontmatter (`name`, `description`; optional
   `allowed-tools`, `version`) followed by Markdown instructions (and optional supporting docs
-  under `references/`). The `description` should state *when to trigger* and include trigger
-  words, since it is what agents match against. Avoid agent-specific wording in skill prose so
-  skills remain usable across coding agents.
+  under `references/` or helper scripts under `scripts/`). Avoid agent-specific wording in skill
+  prose so skills remain usable across coding agents.
 
 ## Testing changes locally
 
-Load this repo as a marketplace and install a plugin from it:
+Load this repo as a marketplace in Claude Code:
 
-```
+```text
 /plugin marketplace add /Users/hiromi/Documents/Programming/Haskell/git/haskell-claude-marketplace
 /plugin install haskell-lsp-plugin@konn-haskell-claude-tools
 ```
 
-Validate manifests are well-formed JSON before committing, e.g.:
+Validate all manifests, scripts, and Antigravity plugin definitions before committing:
 
-```
-cat .claude-plugin/marketplace.json | jq . >/dev/null
+```sh
+find . -name '*.json' -not -path '*/.git/*' -exec sh -c 'jq . "$1" >/dev/null || exit 1' _ {} \;
+find . -name '*.sh' -not -path '*/.git/*' -exec bash -n {} \;
+for p in haskell-lsp-plugin haskell-haddock-skill haskell-skill haskell-cabal-gild-skill haskell-format-skill; do
+  agy plugin validate "$p"
+done
 ```

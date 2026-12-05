@@ -1,0 +1,22 @@
+{
+  "name": "haskell-cabal-gild-skill",
+  "displayName": "Haskell cabal-gild",
+  "version": "0.3.0",
+  "description": "Format .cabal and cabal.project files with cabal-gild; on-save hook keeps cabal files (and discovered module lists) formatted",
+  "author": {
+    "name": "Hiromi Ishii",
+    "url": "https://github.com/konn"
+  },
+  "homepage": "https://github.com/konn/haskell-claude-marketplace",
+  "repository": "https://github.com/konn/haskell-claude-marketplace",
+  "category": "development",
+  "keywords": [
+    "haskell",
+    "cabal",
+    "cabal-gild",
+    "formatting",
+    "hooks"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks-cursor.json"
+}

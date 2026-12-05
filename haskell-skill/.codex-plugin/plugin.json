@@ -1,0 +1,11 @@
+{
+  "name": "haskell-skill",
+  "version": "0.4.0",
+  "description": "Orchestrating super-skill for Haskell (cabal nix-style) development, testing, and soundness review",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Haskell Development",
+    "shortDescription": "Cabal nix-style Haskell development, testing, and soundness review",
+    "category": "Development"
+  }
+}

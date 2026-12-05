@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "haskell-format-skill",
+  "version": "0.3.0",
+  "description": "Format Haskell source (.hs/.lhs/.hsig) with the project's formatter (fourmolu/ormolu/stylish-haskell); on-save hook formats sources automatically",
+  "author": {
+    "name": "Hiromi Ishii",
+    "url": "https://github.com/konn"
+  },
+  "homepage": "https://github.com/konn/haskell-claude-marketplace",
+  "repository": "https://github.com/konn/haskell-claude-marketplace",
+  "keywords": [
+    "haskell",
+    "formatting",
+    "fourmolu",
+    "ormolu",
+    "stylish-haskell",
+    "hooks"
+  ]
+}

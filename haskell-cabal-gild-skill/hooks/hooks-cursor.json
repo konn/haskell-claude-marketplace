@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/cabal-gild-on-save.sh\"",
+        "timeout": 30
+      }
+    ]
+  }
+}

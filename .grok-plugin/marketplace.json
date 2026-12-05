@@ -1,0 +1,96 @@
+{
+  "name": "konn-haskell-claude-tools",
+  "description": "Opinionated Haskell development skills, LSP integration, and on-save formatters for AI coding agents",
+  "owner": {
+    "name": "Hiromi Ishii"
+  },
+  "plugins": [
+    {
+      "name": "haskell-lsp-plugin",
+      "source": "./haskell-lsp-plugin",
+      "version": "0.3.0",
+      "category": "development",
+      "tags": [
+        "haskell",
+        "lsp",
+        "language-server",
+        "hls"
+      ],
+      "author": {
+        "name": "Hiromi Ishii"
+      },
+      "description": "A Haskell Language Server (HLS) plugin for coding agents"
+    },
+    {
+      "name": "haskell-haddock-skill",
+      "source": "./haskell-haddock-skill",
+      "version": "0.4.0",
+      "category": "development",
+      "tags": [
+        "haskell",
+        "haddock",
+        "documentation",
+        "hackage",
+        "source"
+      ],
+      "author": {
+        "name": "Hiromi Ishii"
+      },
+      "description": "Read local Haddock docs and package source for cabal dependencies"
+    },
+    {
+      "name": "haskell-skill",
+      "source": "./haskell-skill",
+      "version": "0.4.0",
+      "category": "development",
+      "tags": [
+        "haskell",
+        "cabal",
+        "development",
+        "workflow",
+        "testing",
+        "soundness",
+        "review"
+      ],
+      "author": {
+        "name": "Hiromi Ishii"
+      },
+      "description": "Orchestrating super-skill for Haskell (cabal nix-style) development, testing, and soundness review"
+    },
+    {
+      "name": "haskell-cabal-gild-skill",
+      "source": "./haskell-cabal-gild-skill",
+      "version": "0.3.0",
+      "category": "development",
+      "tags": [
+        "haskell",
+        "cabal",
+        "cabal-gild",
+        "formatting",
+        "hooks"
+      ],
+      "author": {
+        "name": "Hiromi Ishii"
+      },
+      "description": "Format .cabal/cabal.project files with cabal-gild; on-save hook keeps cabal files formatted"
+    },
+    {
+      "name": "haskell-format-skill",
+      "source": "./haskell-format-skill",
+      "version": "0.3.0",
+      "category": "development",
+      "tags": [
+        "haskell",
+        "formatting",
+        "fourmolu",
+        "ormolu",
+        "stylish-haskell",
+        "hooks"
+      ],
+      "author": {
+        "name": "Hiromi Ishii"
+      },
+      "description": "Format .hs/.lhs/.hsig sources with fourmolu/ormolu/stylish-haskell; on-save hook formats sources"
+    }
+  ]
+}

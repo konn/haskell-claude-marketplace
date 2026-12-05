@@ -1,0 +1,56 @@
+{
+  "name": "konn-haskell-claude-tools",
+  "interface": {
+    "displayName": "Haskell Agent Skills & Tools"
+  },
+  "plugins": [
+    {
+      "name": "haskell-skill",
+      "source": {
+        "source": "local",
+        "path": "./haskell-skill"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "haskell-haddock-skill",
+      "source": {
+        "source": "local",
+        "path": "./haskell-haddock-skill"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "haskell-format-skill",
+      "source": {
+        "source": "local",
+        "path": "./haskell-format-skill"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "haskell-cabal-gild-skill",
+      "source": {
+        "source": "local",
+        "path": "./haskell-cabal-gild-skill"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    }
+  ]
+}

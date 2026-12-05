@@ -32,15 +32,19 @@ sources before fetching from Hackage, to avoid loading Haskell's public infrastr
    ```
 
 ## Resolving a dependency
-Run the bundled resolver **from the project root** — it regenerates the build plan, reads
-cabal's store and repo-cache paths, looks up the package's exact `UnitId` in
-`dist-newstyle/cache/plan.json` (cabal abbreviates/hashes names in the store, e.g.
-`splitmix-0.1.1` → `spltmx-0.1.1-b2e11b56`, so paths cannot be guessed), and prints a JSON
-object:
+Run the bundled resolver `scripts/locate-dep.sh` (located in this skill's directory, beside this
+`SKILL.md`) **from the project root** — it regenerates the build plan, reads cabal's store and
+repo-cache paths, looks up the package's exact `UnitId` in `dist-newstyle/cache/plan.json` (cabal
+abbreviates/hashes names in the store, e.g. `splitmix-0.1.1` → `spltmx-0.1.1-b2e11b56`, so paths
+cannot be guessed), and prints a JSON object:
 
+```sh
+"<skill-dir>/scripts/locate-dep.sh" <package>
 ```
-"${CLAUDE_PLUGIN_ROOT}/scripts/locate-dep.sh" <package>
-```
+
+(When invoked under a plugin host that exports a root variable, the same script also lives at
+`"${PLUGIN_ROOT}/skills/haddock/scripts/locate-dep.sh"` or
+`"${CLAUDE_PLUGIN_ROOT}/scripts/locate-dep.sh"`.)
 
 Output shape:
 ```json
@@ -118,9 +122,9 @@ per-module pages.
 (Local packages resolve normally now — see the `{"type":"local",…}` `source` form above.)
 
 ### Package outside the dependency set
-- Docs: `WebFetch https://hackage.haskell.org/package/<pkg>` (module page:
+- Docs: fetch `https://hackage.haskell.org/package/<pkg>` (module page:
   `/<pkg>-<ver>/docs/<Dotted-As-Dashes-Module>.html`).
-- Prefer `/hoogle:search` for symbol/type lookup before fetching full pages.
+- Prefer `/hoogle:search` (or local Hoogle if installed) for symbol/type lookup before fetching full pages.
 
 ## Notes
 - If `doc_dir` is `null` for a real dependency, the likely cause is that `documentation: True`

@@ -45,7 +45,8 @@ When you **add or remove a module**, the list is stale until cabal-gild is re-ru
 `.cabal` file. Re-running `cabal-gild --io <pkg>.cabal` refreshes it.
 
 ## Automatic on save
-This plugin installs a `PostToolUse` hook (`scripts/cabal-gild-on-save.sh`) that runs on every
+This plugin installs an on-save hook (`scripts/cabal-gild-on-save.sh`, wired to `PostToolUse` in
+Claude Code / Codex / Grok Build / Antigravity and `afterFileEdit` in Cursor) that runs on every
 file write:
 - a `.cabal` / `cabal.project*` save → that file is `cabal-gild`-formatted;
 - a `.hs` / `.lhs` / `.hsig` save → the nearest enclosing `.cabal` is re-formatted **only if** it

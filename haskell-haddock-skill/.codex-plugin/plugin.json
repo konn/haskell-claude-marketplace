@@ -1,0 +1,11 @@
+{
+  "name": "haskell-haddock-skill",
+  "version": "0.4.0",
+  "description": "Read local Haddock HTML documentation and package source for cabal dependencies",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Haskell Haddock Reader",
+    "shortDescription": "Read local Haddock docs and source for cabal dependencies",
+    "category": "Development"
+  }
+}

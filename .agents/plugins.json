@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "path": ".",
+      "include_only": [
+        "haskell-skill",
+        "haskell-haddock-skill",
+        "haskell-format-skill",
+        "haskell-cabal-gild-skill"
+      ]
+    }
+  ]
+}

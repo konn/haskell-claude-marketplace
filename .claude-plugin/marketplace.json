@@ -3,14 +3,21 @@
   "owner": {
     "name": "Hiromi Ishii"
   },
-  "allowCrossMarketplaceDependenciesOn": ["claude-hoogle"],
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-hoogle"
+  ],
   "plugins": [
     {
       "name": "haskell-lsp-plugin",
       "source": "./haskell-lsp-plugin",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "development",
-      "tags": ["haskell", "lsp", "language-server", "hls"],
+      "tags": [
+        "haskell",
+        "lsp",
+        "language-server",
+        "hls"
+      ],
       "author": {
         "name": "Hiromi ISHII"
       },
@@ -19,9 +26,15 @@
     {
       "name": "haskell-haddock-skill",
       "source": "./haskell-haddock-skill",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "category": "development",
-      "tags": ["haskell", "haddock", "documentation", "hackage", "source"],
+      "tags": [
+        "haskell",
+        "haddock",
+        "documentation",
+        "hackage",
+        "source"
+      ],
       "author": {
         "name": "Hiromi ISHII"
       },
@@ -30,9 +43,17 @@
     {
       "name": "haskell-skill",
       "source": "./haskell-skill",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "category": "development",
-      "tags": ["haskell", "cabal", "development", "workflow", "testing", "soundness", "review"],
+      "tags": [
+        "haskell",
+        "cabal",
+        "development",
+        "workflow",
+        "testing",
+        "soundness",
+        "review"
+      ],
       "author": {
         "name": "Hiromi ISHII"
       },
@@ -41,9 +62,15 @@
     {
       "name": "haskell-cabal-gild-skill",
       "source": "./haskell-cabal-gild-skill",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "development",
-      "tags": ["haskell", "cabal", "cabal-gild", "formatting", "hooks"],
+      "tags": [
+        "haskell",
+        "cabal",
+        "cabal-gild",
+        "formatting",
+        "hooks"
+      ],
       "author": {
         "name": "Hiromi ISHII"
       },
@@ -52,9 +79,15 @@
     {
       "name": "haskell-format-skill",
       "source": "./haskell-format-skill",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "development",
-      "tags": ["haskell", "formatting", "fourmolu", "ormolu", "hooks"],
+      "tags": [
+        "haskell",
+        "formatting",
+        "fourmolu",
+        "ormolu",
+        "hooks"
+      ],
       "author": {
         "name": "Hiromi ISHII"
       },

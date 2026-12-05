@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "haskell-haddock-skill",
+  "version": "0.4.0",
+  "description": "Read local Haddock HTML documentation and package source for cabal dependencies",
+  "author": {
+    "name": "Hiromi Ishii",
+    "url": "https://github.com/konn"
+  },
+  "homepage": "https://github.com/konn/haskell-claude-marketplace",
+  "repository": "https://github.com/konn/haskell-claude-marketplace",
+  "keywords": [
+    "haskell",
+    "haddock",
+    "documentation",
+    "hackage",
+    "source"
+  ]
+}
